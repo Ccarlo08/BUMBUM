@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>A Special Message 💕</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* --- STEP 1: Click to Open Screen --- */
+    #clickToOpen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ff4d6d;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      z-index: 4000; cursor: pointer;
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.5s;
+    }
+
+    .envelope-heart { font-size: 100px; animation: float 2s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+    /* --- STEP 2: 10-Second Preloader --- */
+    #loader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: white; display: none;
+      flex-direction: column; justify-content: center; align-items: center;
+      z-index: 3000; opacity: 0; transition: opacity 0.8s ease;
+    }
+
+    .loader-heart { font-size: 120px; animation: heartBeat 1.2s infinite; }
+    @keyframes heartBeat { 0%, 28%, 70% { transform: scale(1); } 14%, 42% { transform: scale(1.3); } }
+
+    .progress-container { width: 250px; height: 12px; background: #eee; border-radius: 10px; margin-top: 25px; overflow: hidden; }
+    .progress-bar { width: 0%; height: 100%; background: #ff4d6d; transition: width 10s linear; }
+
+    /* --- STEP 3: Main Card (Bigger Background) --- */
+    .card {
+      background: white; padding: 60px 40px; border-radius: 40px;
+      text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      width: 90%; max-width: 550px;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 1s ease, transform 1s ease, filter 0.3s ease;
+    }
+    .card-visible { opacity: 1; transform: translateY(0); }
+
+    .main-img { width: 100%; max-width: 320px; border-radius: 25px; margin-bottom: 25px; }
+    #timer { background: #fff0f0; padding: 15px; border-radius: 15px; margin-bottom: 30px; color: #e63946; font-weight: bold; font-size: 1.1em; border: 2px dashed #ff9a9e; }
+    h1 { color: #e63946; margin-bottom: 40px; font-size: 2.2em; }
+
+    .buttons { position: relative; display: flex; justify-content: center; align-items: center; gap: 30px; min-height: 150px; }
+    
+    .yes {
+      background: #e63946; color: white; padding: 20px 45px; border-radius: 40px;
+      text-decoration: none; font-size: 22px; font-weight: bold;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1;
+    }
+    
+    /* DODGING NO BUTTON */
+    .no { 
+      position: absolute; /* Needed for moving */
+      background: #ccc; color: #666; padding: 20px 45px; border-radius: 40px; 
+      font-size: 22px; cursor: pointer; border: none;
+      transition: all 0.2s ease; /* Fast snap */
+      z-index: 2;
+      white-space: nowrap;
+    }
+    
+    /* --- Popup Message Overlay --- */
+    #popupOverlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px);
+      z-index: 5000; justify-content: center; align-items: center;
+    }
+    .popup-content {
+      background: white; padding: 50px; border-radius: 40px; text-align: center;
+      box-shadow: 0 20px 50px rgba(230, 57, 70, 0.3); max-width: 400px;
+      animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    @keyframes bounceIn { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .popup-btn { background: #ff4d6d; color: white; border: none; padding: 15px 35px; border-radius: 30px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div id="clickToOpen" onclick="openLetter()">
+    <div class="envelope-heart">💌</div>
+    <h1 style="color: white; margin-top: 20px;">For my BUMBUM...</h1>
+    <p style="color: white; font-style: italic; font-size: 1.2em;">(Click Here to Open)</p>
+  </div>
+
+  <div id="loader">
+    <div class="loader-heart">💖</div>
+    <p style="color: #e63946; font-weight: bold; font-size: 1.5em; margin-bottom: 5px;">Wait lang, prepare ko lang hehehehe.....</p>
+    <div class="progress-container"><div class="progress-bar" id="pBar"></div></div>
+  </div>
+
+  <div id="popupOverlay">
+    <div class="popup-content" id="popupBox">
+      <span id="popupText" style="font-size: 2em; color: #e63946; font-weight: bold;">Wait...</span><br><br>
+      <button class="popup-btn" onclick="closePopup()">Sorry 🥺</button>
+    </div>
+  </div>
+
+  <div class="card" id="mainCard">
+    <img src="1.jpeg" alt="Us" class="main-img">
+    <div id="timer">Loading...</div>
+    <h1>Will you be my Valentine BUMBUM? 💘</h1>
+    <div class="buttons">
+      <a class="yes" id="yesBtn" href="yes.html">Yes 💖</a>
+      <button class="no" id="noBtn" style="right: 10%;">No 💔</button>
+    </div>
+  </div>
+
+<script>
+  function openLetter() {
+    const startScreen = document.getElementById('clickToOpen');
+    const loader = document.getElementById('loader');
+    const mainCard = document.getElementById('mainCard');
+    const pBar = document.getElementById('pBar');
+    
+    startScreen.style.transform = "translateY(-100%)";
+    startScreen.style.opacity = "0";
+
+    setTimeout(() => {
+      startScreen.style.display = "none";
+      loader.style.display = "flex";
+      setTimeout(() => { loader.style.opacity = "1"; }, 50);
+      setTimeout(() => { pBar.style.width = "100%"; }, 100);
+
+      setTimeout(() => {
+        loader.style.opacity = "0";
+        setTimeout(() => {
+          loader.style.display = "none";
+          mainCard.classList.add('card-visible');
+        }, 800);
+      }, 10000); 
+    }, 500);
+  }
+
+  // Timer
+  const targetDate = new Date("Feb 14, 2026 00:00:00").getTime();
+  setInterval(() => {
+    const now = new Date().getTime();
+    const dist = targetDate - now;
+    const d = Math.floor(dist / 86400000);
+    const h = Math.floor((dist % 86400000) / 3600000);
+    const m = Math.floor((dist % 3600000) / 60000);
+    const s = Math.floor((dist % 60000) / 1000);
+    document.getElementById('timer').innerHTML = `Countdown: ${d}d ${h}h ${m}m ${s}s`;
+  }, 1000);
+
+  // NO BUTTON DODGING AND POPUP LOGIC
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const overlay = document.getElementById("popupOverlay");
+  const popupText = document.getElementById("popupText");
+
+  let clickCount = 0;
+  const messages = ["Wait...", "Please?", "Pleaseeeee 🥺", "Are you sure? 💔", "Think again... 🌹", "BUMBUM pls nooo 😭", "I'm gonna cry... 🥺", "Click the red button! 👉"];
+
+  // DODGE FUNCTION
+  function dodge() {
+    // Moves button randomly within a 200px range
+    const x = Math.random() * 200 - 100;
+    const y = Math.random() * 150 - 75;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  noBtn.addEventListener("mouseover", dodge);
+  noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodge(); });
+
+  // CLICK FUNCTION (If she catches it)
+  noBtn.addEventListener("click", () => {
+    popupText.innerText = messages[clickCount % messages.length];
+    noBtn.innerText = messages[clickCount % messages.length];
+    overlay.style.display = "flex";
+    document.getElementById('mainCard').style.filter = "blur(5px)";
+    clickCount++;
+    const scale = 1 + (clickCount * 0.15);
+    yesBtn.style.transform = `scale(${scale})`;
+  });
+
+  function closePopup() {
+    overlay.style.display = "none";
+    document.getElementById('mainCard').style.filter = "none";
+  }
+</script>
+
+</body>
+</html>
